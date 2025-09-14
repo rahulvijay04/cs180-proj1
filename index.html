@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 1: Colorizing the Prokudin-Gorskii Photo Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Header Section -->
+    <header class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
+                Colorizing The Prokudin-Gorskii Collection
+            </h1>
+            <p class="mt-4 text-xl text-teal-300">Recreating Color from a Century Ago</p>
+            <p class="mt-2 max-w-3xl mx-auto text-gray-400">
+                An exploration into aligning glass plate negatives to produce color photographs using single-scale and multi-scale image processing techniques.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+
+        <!-- Methodology Section -->
+        <section id="methodology">
+            <h2 class="text-3xl font-bold text-center text-teal-400 mb-12">Alignment Methodologies</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                
+                <!-- Single-Scale Alignment Writeup -->
+                <div class="bg-gray-800 rounded-lg shadow-xl p-8">
+                    <h3 class="text-2xl font-bold text-white mb-4">Single-Scale Alignment</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        Single-scale alignment is a straightforward, exhaustive search approach. For each color channel (Green and Red) that needs to be aligned to the reference (Blue), the algorithm performs a "brute-force" search over a predefined pixel window.
+                    </p>
+                    <p class="mt-4 text-gray-300 leading-relaxed">
+                        It systematically shifts the channel one pixel at a time, both horizontally and vertically, within this window (e.g., [-15, 15] pixels). At each position, it calculates a similarity score using a metric like <strong>Normalized Cross-Correlation (NCC)</strong>, which is robust to brightness differences between channels. The displacement that yields the highest similarity score is chosen as the best alignment.
+                    </p>
+                    <p class="mt-4 text-gray-400 font-medium">
+                        <strong>Limitation:</strong> While simple to implement, this method is computationally expensive and slow. It is only practical for low-resolution images where the channel displacement is known to be small.
+                    </p>
+                </div>
+
+                <!-- Multi-Scale Alignment Writeup -->
+                <div class="bg-gray-800 rounded-lg shadow-xl p-8">
+                    <h3 class="text-2xl font-bold text-white mb-4">Multi-Scale (Image Pyramid) Alignment</h3>
+                    <p class="text-gray-300 leading-relaxed">
+                        To efficiently align high-resolution images, a multi-scale approach using an <strong>image pyramid</strong> is necessary. This "coarse-to-fine" strategy avoids a slow, exhaustive search on the full-size image.
+                    </p>
+                    <p class="mt-4 text-gray-300 leading-relaxed">
+                        The algorithm first creates smaller, down-sampled versions of the image channels. It finds the best displacement on the smallest, lowest-resolution version. This coarse displacement is then scaled up and used as the starting point for a refined, smaller search on the next level up in the pyramid. This process repeats until the final, precise alignment is calculated on the original, full-resolution image.
+                    </p>
+                     <p class="mt-4 text-gray-400 font-medium">
+                        <strong>Advantage:</strong> This method is dramatically faster and can find very large displacements that would be impossible for a single-scale search with a reasonable window size.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Results: Single-Scale -->
+        <section id="results-single-scale" class="mt-20">
+            <h2 class="text-3xl font-bold text-center text-teal-400 mb-12">Results: Single-Scale Alignment (JPGs)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cathedral -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-cathedral-single-scale.jpg" alt="Colorized image of a cathedral" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">cathedral.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (3, 12)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (2, 5)</p>
+                    </div>
+                </div>
+                <!-- Monastery -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-monastery-single-scale.jpg" alt="Colorized image of a monastery" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">monastery.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (2, 3)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (2, -3)</p>
+                    </div>
+                </div>
+                <!-- Tobolsk -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-tobolsk-single-scale.jpg" alt="Colorized image of Tobolsk" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">tobolsk.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (3, 6)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (3, 3)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results: Multi-Scale -->
+        <section id="results-multi-scale" class="mt-20">
+            <h2 class="text-3xl font-bold text-center text-teal-400 mb-12">Results: Multi-Scale Alignment (TIFs)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dynamically create cards for each image -->
+                <script>
+                    const multiScaleImages = [
+                        { name: 'colorized-church.jpg', r_dx: -4, r_dy: 58, g_dx: 4, g_dy: 25 },
+                        { name: 'colorized-emir.jpg', r_dx: 32, r_dy: 106, g_dx: 24, g_dy: 49 },
+                        { name: 'colorized-harvesters.jpg', r_dx: 13, r_dy: 124, g_dx: 16, g_dy: 59 },
+                        { name: 'colorized-icon.jpg', r_dx: 23, r_dy: 89, g_dx: 17, g_dy: 41 },
+                        { name: 'colorized-italil.jpg', r_dx: 35, r_dy: 76, g_dx: 21, g_dy: 38 },
+                        { name: 'colorized-lastochikino.jpg', r_dx: -8, r_dy: 75, g_dx: -2, g_dy: -2 },
+                        { name: 'colorized-lugano.jpg', r_dx: -29, r_dy: 92, g_dx: -16, g_dy: 41 },
+                        { name: 'colorized-melons.jpg', r_dx: 13, r_dy: 178, g_dx: 10, g_dy: 81 },
+                        { name: 'colorized-self_portrait.jpg', r_dx: 37, r_dy: 176, g_dx: 29, g_dy: 78 },
+                        { name: 'colorized-siren.jpg', r_dx: -25, r_dy: 95, g_dx: -6, g_dy: 49 },
+                        { name: 'colorized-three_generations.jpg', r_dx: 11, r_dy: 112, g_dx: 14, g_dy: 53 }
+                    ];
+
+                    const container = document.querySelector('#results-multi-scale .grid');
+                    multiScaleImages.forEach(img => {
+                        const cardHTML = `
+                            <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                                <img src="${img.name}" alt="Colorized image of ${img.name.split('.')[0]}" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-white">${img.name}</h3>
+                                    <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (${img.r_dx}, ${img.r_dy})</p>
+                                    <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (${img.g_dx}, ${img.g_dy})</p>
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += cardHTML;
+                    });
+                </script>
+            </div>
+        </section>
+
+        <!-- Extra Images Section -->
+        <section id="extra-images" class="mt-20">
+            <h2 class="text-3xl font-bold text-center text-teal-400 mb-12">Extra Images</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Milan Cathedral -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-milan_cathedral.jpg" alt="Colorized image of Milan Cathedral" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">milan_cathedral.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (-15, 111)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (-9, 48)</p>
+                    </div>
+                </div>
+                <!-- St. Marks Cathedral -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-st_marks_cathedral.jpg" alt="Colorized image of St. Marks Cathedral" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">st_marks_cathedral.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (30, 115)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (12, 48)</p>
+                    </div>
+                </div>
+                <!-- Dam -->
+                <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl transform hover:scale-105 transition-transform duration-300">
+                    <img src="colorized-dam.jpg" alt="Colorized image of a dam" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 text-white">dam.jpg</h3>
+                        <p class="text-gray-400 text-sm"><strong>Red Channel (dx, dy):</strong> (28, 108)</p>
+                        <p class="text-gray-400 text-sm"><strong>Green Channel (dx, dy):</strong> (15, 47)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>
